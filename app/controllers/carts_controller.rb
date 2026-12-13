@@ -1,4 +1,6 @@
 class CartsController < ApplicationController
+  before_action :authenticate_user
+  before_action :set_cart, only: [:edit, :update, :destroy]
   
   def index
     if @carts = Cart.where(user_id: @current_user)
@@ -32,26 +34,28 @@ class CartsController < ApplicationController
   end
 
   def edit
-    @cart = Cart.find_by(id: params[:id])
     @items = Item.where(id: @cart.item_id)
   end
   
   def update
-    if @cart = Cart.find_by(id: params[:id])
-       @cart.quantity = params[:quantity]
-       if @cart.save
-        flash[:notice] = "カート内容を編集しました"
-        redirect_to("/carts/index")
-       else
-        redirect_to("/carts/#{@cart.id}/edit")
-       end
+    if @cart.update(quantity: params[:quantity])
+      flash[:notice] = "カート内容を編集しました"
+      redirect_to("/carts/index")
+    else
+      redirect_to("/carts/#{@cart.id}/edit")
     end
   end
-  
+
   def destroy
-    @cart_destry = Cart.find_by(id: params[:id])
-    @cart_destry.destroy
+    @cart.destroy
     flash[:notice] = "カートから商品を削除しました"
     redirect_to("/carts/index")
+  end
+
+  private
+
+  def set_cart
+    @cart = Cart.find_by(id: params[:id], user_id: @current_user.id)
+    head :not_found unless @cart
   end
 end
