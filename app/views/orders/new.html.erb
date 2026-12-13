@@ -17,7 +17,6 @@
           <div class="form-body">
             <label>注文予定合計額</label></br>
             <%= @onitems.price * @cart.quantity %><label>円</label>
-            <input type="hidden" name="total_price" value="<%= @onitems.price * @cart.quantity %>">
             <input type="submit" value="お届け先入力">
           </div>
         </div>
